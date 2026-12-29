@@ -84,6 +84,10 @@ const NotificationPreferenceColumn = ({ appId, channel, appPreference }) => {
     >
       <ToggleSwitch
         name={channel}
+        label={intl.formatMessage(messages.toggleLabel, {
+          type: intl.formatMessage(messages.notificationTitle, { text: preference.id }),
+          channel: intl.formatMessage(messages.notificationChannel, { text: channel }),
+        })}
         value={preference[channel]}
         onChange={(event) => onToggle(event, preference.id)}
         disabled={updatePreferencesStatus === LOADING_STATUS || nonEditable[preference.id]?.includes(channel)}

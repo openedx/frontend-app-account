@@ -159,6 +159,62 @@ describe('Notification Preferences', () => {
     expect(mockDispatch).toHaveBeenCalled();
   });
 
+  describe.each([
+    ['desktop', 1200],
+    ['mobile', 400],
+  ])('accessible names on %s', (_, width) => {
+    const originalWidth = window.innerWidth;
+
+    beforeEach(() => {
+      window.innerWidth = width;
+      mergeConfig({ SHOW_PUSH_CHANNEL: 'true', SHOW_EMAIL_CHANNEL: 'true' });
+      store = setupStore({
+        ...defaultPreferences,
+        apps: [{ id: 'discussion', enabled: true }],
+        preferences: [
+          {
+            id: 'core',
+            appId: 'discussion',
+            web: true,
+            push: true,
+            email: true,
+            emailCadence: 'Weekly',
+            coreNotificationTypes: ['new_comment'],
+          },
+          {
+            id: 'newQuestionPost', appId: 'discussion', web: false, push: false, email: false, emailCadence: 'Daily',
+          },
+        ],
+        nonEditable: {},
+      });
+    });
+
+    afterEach(() => { window.innerWidth = originalWidth; });
+
+    it('names each switch after its notification type and channel', () => {
+      render(notificationPreferences(store));
+
+      expect(screen.getAllByRole('switch')).toHaveLength(6);
+      [
+        ['Activity notifications: Web', 'toggle-core-web'],
+        ['Activity notifications: Push', 'toggle-core-push'],
+        ['Activity notifications: Email', 'toggle-core-email'],
+        ['New question posts: Web', 'toggle-newQuestionPost-web'],
+        ['New question posts: Push', 'toggle-newQuestionPost-push'],
+        ['New question posts: Email', 'toggle-newQuestionPost-email'],
+      ].forEach(([name, testId]) => {
+        expect(screen.getByRole('switch', { name })).toBe(screen.getByTestId(testId));
+      });
+    });
+
+    it('names each email frequency button after its notification type', () => {
+      render(notificationPreferences(store));
+
+      expect(screen.getByRole('button', { name: 'Email frequency for Activity notifications: Weekly' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Email frequency for New question posts: Daily' })).toBeDisabled();
+    });
+  });
+
   it('test non editable', async () => {
     setConfig({
       SHOW_EMAIL_CHANNEL: 'true',

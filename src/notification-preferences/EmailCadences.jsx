@@ -27,6 +27,10 @@ const EmailCadences = ({
       <Button
         ref={setTarget}
         data-testid="email-cadence-button"
+        aria-label={intl.formatMessage(messages.emailCadenceLabel, {
+          type: intl.formatMessage(messages.notificationTitle, { text: notificationType }),
+          cadence: intl.formatMessage(messages.emailCadence, { text: emailCadence }),
+        })}
         variant="outline-primary"
         onClick={open}
         disabled={!email || updatePreferencesStatus === LOADING_STATUS || disabled}
