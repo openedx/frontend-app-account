@@ -56,6 +56,16 @@ const messages = defineMessages({
     }`,
     description: 'Display text for Email Cadence',
   },
+  toggleLabel: {
+    id: 'notification.preference.toggle.label',
+    defaultMessage: '{type}: {channel}',
+    description: 'Screen reader label for the switch that turns a notification type on or off for one channel, e.g. "Course updates: Email"',
+  },
+  emailCadenceLabel: {
+    id: 'notification.preference.emailCadence.label',
+    defaultMessage: 'Email frequency for {type}: {cadence}',
+    description: 'Screen reader label for the button that changes how often emails are sent for a notification type, e.g. "Email frequency for Course updates: Daily"',
+  },
   typeLabel: {
     id: 'notification.preference.type.label',
     defaultMessage: 'Type',
