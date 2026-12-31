@@ -187,6 +187,60 @@ describe('Notification Preferences', () => {
     expect(screen.getByTestId('coursework-app')).toBeInTheDocument();
   });
 
+  describe.each([
+    ['desktop', 1200],
+    ['mobile', 400],
+  ])('accessible names on %s', (_, width) => {
+    const originalWidth = window.innerWidth;
+
+    beforeEach(() => {
+      window.innerWidth = width;
+      mergeAppConfig(appId, { SHOW_PUSH_CHANNEL: 'true' });
+      getNotificationPreferences.mockResolvedValue({
+        ...rawResponse,
+        data: {
+          discussion: {
+            enabled: true,
+            notification_types: {
+              grouped_notification: {
+                web: true, push: true, email: true, email_cadence: 'Weekly', info: '',
+              },
+              new_question_post: {
+                web: false, push: false, email: false, email_cadence: 'Daily', info: '',
+              },
+            },
+            non_editable: {},
+          },
+        },
+      });
+    });
+
+    afterEach(() => { window.innerWidth = originalWidth; });
+
+    it('names each switch after its notification type and channel', async () => {
+      renderPreferences();
+
+      expect(await screen.findAllByRole('switch')).toHaveLength(6);
+      [
+        ['Activity notifications: Web', 'toggle-groupedNotification-web'],
+        ['Activity notifications: Push', 'toggle-groupedNotification-push'],
+        ['Activity notifications: Email', 'toggle-groupedNotification-email'],
+        ['New question posts: Web', 'toggle-newQuestionPost-web'],
+        ['New question posts: Push', 'toggle-newQuestionPost-push'],
+        ['New question posts: Email', 'toggle-newQuestionPost-email'],
+      ].forEach(([name, testId]) => {
+        expect(screen.getByRole('switch', { name })).toBe(screen.getByTestId(testId));
+      });
+    });
+
+    it('names each email frequency button after its notification type', async () => {
+      renderPreferences();
+
+      expect(await screen.findByRole('button', { name: 'Email frequency for Activity notifications: Weekly' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Email frequency for New question posts: Daily' })).toBeDisabled();
+    });
+  });
+
   it('disables non-editable channels', async () => {
     renderPreferences();
 
